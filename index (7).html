@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<title>Скарби Царства</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Russo+One&display=swap">
+<style>
+/* Layout: a mobile "trophy road" quiz. One column, chunky buttons, each parable owns a colour. */
+:root{
+  --bg:#14122B; --surface:#1F1C42; --surface-2:#2B2760; --fg:#F4F2FF; --muted:#B0ABDD; --line:#3C3775;
+  --accent:#FFC93C; --accent-shadow:#B88A00; --on-accent:#2A1E00; --ink:#1B1840;
+  --ok:#3DDC97; --bad:#FF6B7A;
+  --treasure:#FFC93C; --leaven:#FF8A4C; --pearl:#7FE3F0; --seed:#7BDC5B; --vine:#C07BFF;
+  --display:'Russo One','Arial Black',Impact,system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#F1EEFF; --surface:#FFFFFF; --surface-2:#E6E1FF; --fg:#1B1840; --muted:#5C5790; --line:#CFC9F2;
+    --accent:#F5B400; --accent-shadow:#B07F00; --on-accent:#2A1E00; --ink:#1B1840;
+    --ok:#1FBF7A; --bad:#E5566A; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F1EEFF; --surface:#FFFFFF; --surface-2:#E6E1FF; --fg:#1B1840; --muted:#5C5790; --line:#CFC9F2;
+  --accent:#F5B400; --accent-shadow:#B07F00; --on-accent:#2A1E00; --ink:#1B1840;
+  --ok:#1FBF7A; --bad:#E5566A; color-scheme:light;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.45;
+  padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+#app{max-width:560px;margin:0 auto}
+.disp{font-family:var(--display);font-weight:400;letter-spacing:.01em;text-wrap:balance;margin:0}
+h1.disp{font-size:clamp(34px,10vw,48px);line-height:1.02}
+h2.disp{font-size:22px;line-height:1.15}
+h3{margin:0;font-size:16px}
+p{margin:0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pearl);outline-offset:2px}
+.screen{display:flex;flex-direction:column;gap:16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.err{color:var(--bad);font-weight:700;min-height:1.2em}
+
+/* buttons */
+.btn{
+  font-family:var(--display);font-size:18px;background:var(--accent);color:var(--on-accent);border:0;border-radius:14px;
+  padding:14px 22px;box-shadow:0 5px 0 var(--accent-shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accent-shadow)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.big{font-size:22px;padding:16px 26px;width:100%}
+.btn.c{background:var(--c,var(--accent));color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.btn.c:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.ghost{background:transparent;color:var(--fg);border:2px solid var(--line);box-shadow:none;padding:12px 18px}
+.btn.ghost:active{transform:none;background:var(--surface-2)}
+.btn.sm{font-size:14px;padding:9px 14px;border-radius:11px;box-shadow:0 3px 0 var(--accent-shadow)}
+.btn.sm.ghost{box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+
+/* fields */
+.field{
+  width:100%;font:inherit;color:var(--fg);background:var(--surface);border:2px solid var(--line);border-radius:14px;
+  padding:12px 14px;resize:vertical;min-width:0;
+}
+.field:focus{border-color:var(--accent);outline:none}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+label.lab{display:block;font-weight:800;margin-bottom:6px}
+
+/* welcome */
+.brand{display:flex;flex-direction:column;gap:6px}
+.brand .kick{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+.brand .sub{font-family:var(--display);font-size:clamp(22px,6.5vw,30px);color:var(--accent)}
+.panel{background:var(--surface);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--c);color:var(--ink);font-weight:800;font-size:13px;padding:5px 11px;border-radius:99px}
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.av{font-size:28px;line-height:1;padding:10px 0;background:var(--surface-2);border:3px solid transparent;border-radius:16px}
+.av.on{border-color:var(--accent);background:var(--surface)}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+/* map */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.me{display:flex;align-items:center;gap:10px;min-width:0}
+.ava{width:46px;height:46px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:26px;flex:none}
+.nick{font-weight:800;overflow-wrap:anywhere}
+.lvl{font-size:13px;color:var(--muted);font-weight:700}
+.coin{font-family:var(--display);background:var(--surface-2);border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-size:16px;flex:none}
+.xpbar{height:14px;border-radius:99px;background:var(--surface-2);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.25)}
+.xpbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+.xptxt{font-size:13px;font-weight:700;color:var(--muted);margin-top:6px}
+.road{display:flex;flex-direction:column;gap:14px}
+.node{
+  display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;text-align:left;
+  padding:12px;border-radius:18px;background:var(--surface);border:2px solid var(--line);width:calc(100% - 14px);
+}
+.node:nth-child(even){margin-left:14px}
+.node .num{width:56px;height:56px;border-radius:50%;background:var(--c);color:var(--ink);font-family:var(--display);font-size:24px;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.node .nt{font-weight:800;line-height:1.2}
+.node .nr{font-size:13px;color:var(--muted)}
+.node .ns{font-family:var(--display);font-size:15px;white-space:nowrap}
+.node:not(:disabled):hover{border-color:var(--c)}
+.node:disabled{cursor:default}
+.node.lock{opacity:.55}
+.node.lock .num{filter:grayscale(1)}
+.node.go{border-color:var(--c)}
+.foot{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--muted);text-decoration:underline;font-size:13px}
+
+/* rounds: every parable has its own colour */
+.p-r1{--c:var(--treasure)} .p-r2{--c:var(--leaven)} .p-r3{--c:var(--pearl)} .p-r4{--c:var(--seed)} .p-r5{--c:var(--vine)} .p-fin{--c:var(--accent)}
+.rhead{display:flex;align-items:center;gap:12px;background:var(--c);color:var(--ink);border-radius:22px;padding:14px 16px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.rhead .rref{font-size:13px;font-weight:800;opacity:.8}
+.back{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.16);color:var(--ink);font-size:22px;font-weight:800;flex:none}
+.pips{display:flex;gap:6px}
+.pip{flex:1;height:8px;border-radius:99px;background:var(--surface-2)}
+.pip.done{background:var(--c)}
+.pip.now{background:var(--fg)}
+.qcard{background:var(--surface);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;border:2px solid var(--line)}
+.qlab{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.qlab.bonus{color:var(--fg)}
+.qtext{font-size:21px;font-weight:800;line-height:1.25;text-wrap:pretty;overflow-wrap:anywhere}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;text-align:left;width:100%;
+  background:var(--surface-2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:700;font-size:16px;
+  box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s;
+}
+.opt .ltr{width:34px;height:34px;border-radius:10px;background:var(--surface);display:grid;place-items:center;font-family:var(--display);font-size:15px}
+.opt:not(:disabled):hover{border-color:var(--c)}
+.opt:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:var(--ink)}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:var(--ink)}
+.opt.ok .ltr,.opt.bad .ltr{background:rgba(255,255,255,.55);color:var(--ink)}
+.opt.dim{opacity:.55}
+.fbk{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.gain{font-family:var(--display);font-size:44px;line-height:1}
+.gain.ok{color:var(--ok)} .gain.bad{color:var(--bad)}
+.why{color:var(--muted);font-weight:700}
+.praise{font-size:18px;font-weight:800}
+.burst{position:relative;height:0}
+.burst span{position:absolute;left:50%;top:0;width:10px;height:14px;border-radius:3px;background:var(--k);animation:pop 1.2s ease-out forwards;opacity:0}
+@keyframes pop{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.cmb{font-family:var(--display);color:var(--leaven)}
+
+/* final */
+.time{font-family:var(--display);font-size:56px;line-height:1;text-align:center}
+.tbar{height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--c);transition:width 1s linear}
+
+/* wallet, result */
+.bal{font-family:var(--display);font-size:56px;line-height:1}
+.stat{font-family:var(--display);font-size:20px}
+.bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.gift{display:flex;flex-direction:column;gap:6px;padding:14px;background:var(--surface-2);border-radius:16px}
+.gift .gh{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.hist{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.hist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.pos{color:var(--ok);font-weight:800} .neg{color:var(--bad);font-weight:800}
+.sum p{font-size:18px;font-weight:700;text-wrap:pretty}
+
+/* teacher */
+.t-list{display:flex;flex-direction:column;gap:10px}
+.t-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.t-item:hover{border-color:var(--accent)}
+.t-q{display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:var(--surface-2);border-radius:14px}
+.t-q .qa{overflow-wrap:anywhere;font-weight:700}
+.t-line{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.t-set{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.t-set{grid-template-columns:1fr}}
+.rec{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--surface-2);border-radius:12px}
+.rc{border-top:4px solid var(--c)}
+
+.ver{max-width:560px;margin:28px auto 0;text-align:center;font-size:12px;color:var(--muted);opacity:.7;user-select:none;-webkit-user-select:none}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  background:var(--fg);color:var(--bg);font-weight:800;padding:10px 18px;border-radius:99px;z-index:20;max-width:calc(100% - 32px);text-align:center;
+}
+@media (prefers-reduced-motion:reduce){
+  .burst span{animation:none;opacity:0}
+  .btn,.xpbar i,.tbar i,.opt{transition:none}
+}
+</style>
+
+<div id="app"><p class="muted" style="text-align:center;margin-top:60px">Гра не запускається у вікні швидкого перегляду. Відкрий це посилання в Safari або Chrome.</p></div>
+<div id="ver" class="ver">Скарби Царства · урок 7</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Content. In every question the FIRST option (index 0) is the correct one; the game shuffles them. ---------- */
+var INTRO='Вирушай у подорож притчами Ісуса! П’ять раундів, питання з варіантами відповідей і фінал на швидкість. Обирай правильну відповідь, збирай кубки та монети.';
+var RULES=[
+  'Правильна відповідь – 1 бал. Бонусне питання в кінці кожного раунду дає додаткові кубки.',
+  'Три правильні відповіді підряд дають комбо: +5 кубків за кожну наступну.',
+  'У фіналі на кожне питання лише 10 секунд. Що швидше — то більше кубків.',
+  'Усі, хто дійшов до кінця, отримують однакову нагороду — як робітники у винограднику.'
+];
+var ROUNDS=[
+  {id:'r1',title:'Скарб у полі',ref:'Матвія 13:44',
+   q:[
+    {t:'Чому чоловік у притчі продає все, що мав?',o:['Від радості, що знайшов скарб, і хотів купити те поле','Бо збирався переїхати до іншого міста','Бо мав багато боргів','Бо його змусили сусіди'],w:'З радості він іде й продає все, щоб придбати поле зі скарбом.'},
+    {t:'Що в цій притчі порівняно з Царством Небесним?',o:['Прихований скарб','Золота корона','Великий дім','Ціле поле пшениці'],w:'Царство Небесне подібне до скарбу, захованого в полі.'},
+    {t:'Яка головна думка притчі?',o:['Царство Боже вартує більше за все, що ми маємо','Скарби краще ховати глибоко в землі','Купувати землю — вигідна справа','Нічого не треба шукати'],w:'Знайшовши справжній скарб, людина готова віддати за нього все.'}],
+   b:{t:'Що чоловік зробив зі скарбом, коли знайшов його?',o:['Знову сховав його','Одразу забрав додому','Роздав друзям','Продав першому зустрічному'],w:'Спочатку він знову сховав скарб, а потім купив те поле.'}},
+  {id:'r2',title:'Закваска',ref:'Матвія 13:33',
+   q:[
+    {t:'Що жінка зробила із закваскою?',o:['Поклала її в три міри борошна','Розвела у воді й випила','Висушила на сонці','Сховала у глечик з олією'],w:'Жінка взяла закваску й заховала її в борошні.'},
+    {t:'Що сталося з тістом зрештою?',o:['Усе тісто стало квашеним','Тісто залишилось таким самим','Тісто стало твердим, як камінь','Закваска зникла, а тісто зіпсувалось'],w:'Закваска діяла, аж поки все тісто не вквасилося.'},
+    {t:'Чому Ісус порівняв Царство Боже із закваскою?',o:['Мала частинка непомітно змінює все навколо','Закваска дуже дорога','Хліб печуть лише на свята','Закваска швидко псується'],w:'Царство Боже починається непомітно, але змінює все довкола.'}],
+   b:{t:'Скільки мір борошна було в притчі?',o:['Три','Одна','П’ять','Десять'],w:'У притчі йдеться про три міри борошна.'}},
+  {id:'r3',title:'Дорогоцінна перлина',ref:'Матвія 13:45-46',
+   q:[
+    {t:'Хто головний герой цієї притчі?',o:['Купець, що шукав гарні перлини','Рибалка з Галілеї','Цар у палаці','Пастух з вівцями'],w:'Це купець, який шукав гарні перлини.'},
+    {t:'Чим ця притча відрізняється від притчі про скарб?',o:['Купець свідомо шукав дорогоцінні перлини','Тут ніхто нічого не продавав','Тут головна героїня — жінка','Тут немає жодної цінної речі'],w:'Купець цілеспрямовано шукав перлини, а в полі скарб знайшли.'},
+    {t:'Що зробив купець, коли знайшов дуже цінну перлину?',o:['Продав усе, що мав, і купив її','Сховав і пішов далі','Продав її дорожче','Подарував царю'],w:'Він пішов, продав усе, що мав, і купив ту перлину.'}],
+   b:{t:'Скільки дуже цінних перлин купив купець наприкінці?',o:['Одну, але надзвичайно цінну','Десять','Жодної','Сто'],w:'Він знайшов одну перлину великої вартості.'}},
+  {id:'r4',title:'Гірчичне зерно',ref:'Матвія 13:31-32',
+   q:[
+    {t:'Яке гірчичне зерно за розміром?',o:['Найменше з усіх насінь','Велике, як горіх','Завбільшки з яблуко','Середнє серед насінь'],w:'Ісус називає його найменшим з усіх насінь.'},
+    {t:'У що воно виростає?',o:['У велику рослину, схожу на дерево','У маленьку травинку','У квітку, що в’яне за день','Воно ніколи не росте'],w:'Воно виростає більшим за городні рослини й стає як дерево.'},
+    {t:'Що ця притча показує про Царство Боже?',o:['Воно починається малим, а стає великим','Воно з’являється одразу великим','Воно існує лише для дорослих','Воно росте лише влітку'],w:'Мале добро Божого Царства може виростати у велике.'}],
+   b:{t:'Хто гніздиться в гіллі вирослого дерева?',o:['Птахи небесні','Білки','Бджоли','Ніхто'],w:'Небесні птахи прилітають і гніздяться в його гіллі.'}},
+  {id:'r5',title:'Робітники у винограднику',ref:'Матвія 20:1-16',
+   q:[
+    {t:'Скільки груп працівників найняв господар протягом дня?',o:['П’ять','Дві','Три','Десять'],w:'Рано вранці, о третій, шостій, дев’ятій та одинадцятій годині.'},
+    {t:'Скільки господар заплатив кожному?',o:['Усім по однаковому динарію','Перші отримали найбільше','Останні не отримали нічого','Кожен — скільки сам попросив'],w:'Усі отримали по одному динарію.'},
+    {t:'Чому перші працівники були незадоволені?',o:['Думали, що отримають більше за тих, хто працював менше','Господар не заплатив їм зовсім','Вони не хотіли працювати','Господар відмовився з ними розмовляти'],w:'Вони працювали довше й сподівалися на більшу платню.'},
+    {t:'Що Ісус хотів сказати цією притчею?',o:['Бог щедрий до всіх, і Його Царство — дар, а не плата за години','Треба працювати якомога менше','Господар вчинив нечесно','Гроші важливіші за все'],w:'У Божому Царстві щедрість важливіша за людську «справедливість».'}],
+   b:{t:'О котрій годині господар найняв останніх працівників?',o:['Об одинадцятій','О дев’ятій','Рано вранці','О шостій'],w:'Останніх він найняв об одинадцятій годині.'}}
+];
+var FIN_TITLE='«Царство Боже подібне до..»';
+var FIN_SEC=10;
+var FIN=[
+  {t:'🌱➡️🌳  Найменше насіння, з якого виростає велике дерево',o:['Гірчичне зерно','Закваска','Дорогоцінна перлина','Скарб у полі']},
+  {t:'💎  Купець продав усе заради однієї речі',o:['Дорогоцінна перлина','Гірчичне зерно','Робітники у винограднику','Закваска']},
+  {t:'🍞  Жінка, три міри борошна й непомітна сила',o:['Закваска','Скарб у полі','Дорогоцінна перлина','Гірчичне зерно']},
+  {t:'🗺️  Знайшов у полі, сховав і купив усе поле',o:['Скарб у полі','Закваска','Робітники у винограднику','Гірчичне зерно']},
+  {t:'🍇  Усім по одному динарію',o:['Робітники у винограднику','Скарб у полі','Закваска','Дорогоцінна перлина']}
+];
+var SUMMARY=[
+  'Царство Боже - це не будівля й не країна.',
+  'Це життя під Божим керівництвом.',
+  'Це коли цінності Бога стають нашими.',
+  'Це коли мале перетворюється у велике, коли невидиме змінює навколишнє, коли любов важливіша за справедливість.'
+];
+
+/* ---------- Game flavour ---------- */
+var AVATARS=['🦊','🐯','🦁','🐼','🐸','🦄','🐙','🦖'];
+var PRAISE=['W відповідь! 🔥','Сігма-вибір 🧠','Це було сильно 💪','GG, так тримати!','Мозок на максимум ⚡','Вайб правильний ✨','Ну ти й даєш! 😎'];
+var MISS=['Нічого, наступна — твоя!','Не вгадав — не біда, рухаємось далі.','Помилка — теж досвід. Далі!'];
+var LEVELS=[[0,'Насіннячко'],[60,'Паросток'],[140,'Кущ'],[230,'Дерево'],[320,'Садівник Царства']];
+var GIFTS=[['Набір наліпок',80],['Солодкий сюрприз',120],['Значок «Мудрець»',180],['Подарунок на вибір',250]];
+var BURST=['var(--treasure)','var(--leaven)','var(--pearl)','var(--seed)','var(--vine)'];
+
+var SECRET='treasures-denarii-m4x';
+var TEACHER_HASH='#vchytel-7k2';
+var KID_KEY='treasures_kid',TEACH_KEY='treasures_teacher';
+var RBY={};
+ROUNDS.forEach(function(r,i){r.n=i+1;RBY[r.id]=r;});
+
+/* ---------- Helpers ---------- */
+var mem={};
+function sget(k){try{var v=localStorage.getItem(k);if(v)return JSON.parse(v);}catch(e){}return mem[k]||null;}
+function sset(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function $(s){return document.querySelector(s);}
+function rid(n){var c='abcdefghjkmnpqrstuvwxyz23456789',s='';for(var i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffled(n){var a=[],i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function add(e,c){
+  if(c==null||c===false)return;
+  if(Array.isArray(c)){c.forEach(function(x){add(e,x);});}
+  else if(typeof c==='string'||typeof c==='number'){e.appendChild(document.createTextNode(String(c)));}
+  else e.appendChild(c);
+}
+function h(tag,attrs){
+  var e=document.createElement(tag);attrs=attrs||{};
+  Object.keys(attrs).forEach(function(k){
+    var v=attrs[k];
+    if(k==='class')e.className=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,'');
+    else if(v!==false&&v!=null)e.setAttribute(k,v);
+  });
+  for(var i=2;i<arguments.length;i++)add(e,arguments[i]);
+  return e;
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$('#toast');t.textContent=msg;t.hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},2600);
+}
+function copy(text,el){
+  function fb(){try{el.focus();el.select();toast('Виділено — скопіюй вручну');}catch(e){}}
+  try{navigator.clipboard.writeText(text).then(function(){toast('Скопійовано');},fb);}catch(e){fb();}
+}
+function allKeys(){
+  var k=[];
+  ROUNDS.forEach(function(r){r.q.forEach(function(_,i){k.push(r.id+'q'+i);});k.push(r.id+'b');});
+  return k;
+}
+function questionOf(r,i){return i>=r.q.length?r.b:r.q[i];}
+function scoreOf(A,F){
+  var c=0,t=0;
+  allKeys().forEach(function(k){t++;if(A[k]===0)c++;});
+  var fc=F.filter(function(x){return x[0]===0;}).length;
+  return{c:c,t:t,fc:fc,ft:FIN.length,pts:c+fc};
+}
+
+/* ---------- Codes: reports (kid -> teacher) and receipts (teacher -> kid) ---------- */
+function fnv(s){var x=0x811c9dc5;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0;}return x.toString(36);}
+function toB64u(b){var s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function fromB64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var s=atob(t),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
+function enc(s){return new TextEncoder().encode(s);}
+function dec(b){return new TextDecoder().decode(b);}
+function packReport(o){return 'ST2.'+toB64u(enc(JSON.stringify(o)));}
+function unpackReport(code){
+  var m=/^ST2\.([A-Za-z0-9_-]+)$/.exec(code.replace(/\s+/g,''));
+  if(!m)throw new Error('format');
+  return JSON.parse(dec(fromB64u(m[1])));
+}
+function makeReceipt(p,d,note,type){
+  var r={p:p.pid,d:d,i:rid(8),m:note,t:Date.now()};
+  var json=JSON.stringify(r);
+  var code='MN1.'+toB64u(enc(json))+'.'+fnv(SECRET+json);
+  p.rec.push({code:code,d:d,note:note,type:type,t:r.t});
+  saveT();
+  return code;
+}
+
+/* ---------- Kid state ---------- */
+var K=sget(KID_KEY);
+var ui={view:'map',rid:null,qi:0,stage:'ask',gain:0,ok:false,praise:'',order:null,orderFor:''};
+var timer=null;
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function saveK(){sset(KID_KEY,K);}
+function newKid(nick,av){return{pid:rid(10),nick:nick,av:av,ans:{},fin:[],done:{},finDone:false,xp:0,rxp:{},streak:0,rec:[],t0:Date.now()};}
+function levelOf(x){var i=0;LEVELS.forEach(function(l,j){if(x>=l[0])i=j;});return{i:i,name:LEVELS[i][1],base:LEVELS[i][0],next:LEVELS[i+1]?LEVELS[i+1][0]:null};}
+function balance(){return K.rec.reduce(function(s,x){return s+x.d;},0);}
+function allRoundsDone(){return ROUNDS.every(function(r){return K.done[r.id];});}
+function report(){return{v:2,p:K.pid,n:K.nick,a:K.av,t:Date.now(),A:K.ans,F:K.fin,D:K.finDone?1:0};}
+
+function applyReceipt(raw){
+  var p=raw.replace(/\s+/g,'').split('.');
+  if(p.length!==3||p[0]!=='MN1')return{err:'Це не схоже на код від вчителя.'};
+  var json,r;
+  try{json=dec(fromB64u(p[1]));r=JSON.parse(json);}catch(e){return{err:'Код пошкоджений. Скопіюй його повністю.'};}
+  if(fnv(SECRET+json)!==p[2])return{err:'Код не підходить. Перевір, чи скопіював усе.'};
+  if(r.p!==K.pid)return{err:'Цей код для іншого гравця.'};
+  if(K.rec.some(function(x){return x.id===r.i;}))return{err:'Цей код уже додано.'};
+  K.rec.push({id:r.i,d:Number(r.d)||0,note:String(r.m||''),t:r.t});
+  saveK();
+  return{ok:r};
+}
+
+/* ---------- Kid views ---------- */
+function render(keepScroll){
+  stopTimer();
+  var app=$('#app');app.textContent='';
+  if(!K){app.appendChild(vWelcome());}
+  else{
+    var v=ui.view;
+    app.appendChild(v==='round'?vRound():v==='finale'?vFinale():v==='result'?vResult():v==='wallet'?vWallet():vMap());
+  }
+  if(!keepScroll)window.scrollTo(0,0);
+}
+
+function vWelcome(){
+  var av=AVATARS[0];
+  var input=h('input',{id:'nick',class:'field',maxlength:16,placeholder:'Нікнейм',autocomplete:'off','aria-label':'Нікнейм'});
+  var avs=h('div',{class:'avs',role:'group','aria-label':'Вибери аватар'});
+  AVATARS.forEach(function(a,i){
+    var b=h('button',{type:'button',class:'av'+(i===0?' on':''),'aria-pressed':i===0?'true':'false','aria-label':'Аватар '+(i+1),
+      onclick:function(){
+        av=a;
+        Array.prototype.forEach.call(avs.children,function(c){c.classList.remove('on');c.setAttribute('aria-pressed','false');});
+        b.classList.add('on');b.setAttribute('aria-pressed','true');
+      }},a);
+    avs.appendChild(b);
+  });
+  var err=h('p',{class:'err',role:'alert'});
+  function go(){
+    var n=input.value.trim();
+    if(n.length<2){err.textContent='Вигадай нікнейм від 2 літер.';return;}
+    K=newKid(n,av);saveK();ui.view='map';render();
+  }
+  input.addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var chips=ROUNDS.map(function(r){return h('span',{class:'chip p-'+r.id},r.title);});
+  return h('section',{class:'screen'},
+    h('div',{class:'brand'},
+      h('span',{class:'kick'},'Урок 7 · Притчі Ісуса'),
+      h('h1',{class:'disp'},'Скарби Царства'),
+      h('span',{class:'sub'},'Квіз-подорож')),
+    h('div',{class:'panel'},
+      h('p',null,INTRO),
+      h('div',{class:'chips'},chips)),
+    h('div',{class:'panel'},
+      h('h3',null,'Правила гри'),
+      h('ul',{class:'rules'},RULES.map(function(t){return h('li',null,t);}))),
+    h('div',{class:'panel'},
+      h('label',{class:'lab','for':'nick'},'Твій нікнейм (без прізвища!)'),
+      input,
+      h('h3',null,'Обери аватар'),
+      avs,
+      err,
+      h('button',{class:'btn big',type:'button',onclick:go},'Поїхали!')));
+}
+
+function vMap(){
+  var x=K.xp,lv=levelOf(x),bal=balance();
+  var pct=lv.next?Math.round((x-lv.base)/(lv.next-lv.base)*100):100;
+  var top=h('header',{class:'top'},
+    h('div',{class:'me'},h('span',{class:'ava'},K.av),h('div',null,h('div',{class:'nick'},K.nick),h('div',{class:'lvl'},lv.name))),
+    h('button',{class:'coin',type:'button','aria-label':'Скарбниця',onclick:function(){ui.view='wallet';render();}},'🪙 '+bal));
+  var bar=h('div',null,
+    h('div',{class:'xpbar'},h('i',{style:'width:'+pct+'%'})),
+    h('div',{class:'xptxt'},'🏆 '+x+(lv.next?' · до рівня «'+LEVELS[lv.i+1][1]+'» ще '+(lv.next-x):' · найвищий рівень')));
+  var nodes=ROUNDS.map(function(r,i){
+    var done=!!K.done[r.id],open=i===0||!!K.done[ROUNDS[i-1].id];
+    var status=done?'+'+(K.rxp[r.id]||0)+' 🏆':open?'▶':'🔒';
+    return h('button',{type:'button',class:'node p-'+r.id+(done?'':open?' go':' lock'),disabled:done||!open,
+      onclick:function(){
+        var qi=0;
+        for(var j=0;j<=r.q.length;j++){var key=r.id+(j<r.q.length?'q'+j:'b');if(K.ans[key]===undefined){qi=j;break;}}
+        ui={view:'round',rid:r.id,qi:qi,stage:'ask',gain:0,ok:false,praise:'',order:null,orderFor:''};render();
+      }},
+      h('span',{class:'num'},done?'✓':String(r.n)),
+      h('span',null,h('div',{class:'nt'},r.title),h('div',{class:'nr'},r.ref)),
+      h('span',{class:'ns'},status));
+  });
+  var finOpen=allRoundsDone();
+  nodes.push(h('button',{type:'button',class:'node p-fin'+(K.finDone?'':finOpen?' go':' lock'),disabled:K.finDone||!finOpen,
+    onclick:function(){ui.view='finale';render();}},
+    h('span',{class:'num'},K.finDone?'✓':'⚡'),
+    h('span',null,h('div',{class:'nt'},'Фінал на швидкість'),h('div',{class:'nr'},FIN.length+' питань по '+FIN_SEC+' секунд')),
+    h('span',{class:'ns'},K.finDone?'+'+(K.rxp.fin||0)+' 🏆':finOpen?'▶':'🔒')));
+  var kids=[top,bar,h('div',{class:'road'},nodes)];
+  if(K.finDone){kids.push(h('button',{class:'btn big',type:'button',onclick:function(){ui.view='result';render();}},'Мій результат і код для вчителя'));}
+  var confirmRow=h('div',{class:'foot'});
+  function showReset(){
+    confirmRow.textContent='';
+    confirmRow.appendChild(h('p',{class:'small muted'},'Точно? Прогрес і монети на цьому пристрої видаляться.'));
+    confirmRow.appendChild(h('div',{class:'row'},
+      h('button',{class:'btn ghost sm',type:'button',onclick:function(){K=null;mem[KID_KEY]=null;try{localStorage.removeItem(KID_KEY);}catch(e){}render();}},'Так, видалити'),
+      h('button',{class:'btn ghost sm',type:'button',onclick:hideReset},'Ні')));
+  }
+  function hideReset(){
+    confirmRow.textContent='';
+    confirmRow.appendChild(h('button',{class:'linkbtn',type:'button',onclick:showReset},'Це не я / почати спочатку'));
+  }
+  hideReset();
+  kids.push(confirmRow);
+  return h('section',{class:'screen'},kids);
+}
+
+function answer(r,key,isB,oi){
+  if(K.ans[key]!==undefined)return;
+  var ok=oi===0,gain=0;
+  K.ans[key]=oi;
+  if(ok){K.streak++;gain=(isB?20:10)+(K.streak>=3?5:0);}else K.streak=0;
+  K.xp+=gain;K.rxp[r.id]=(K.rxp[r.id]||0)+gain;saveK();
+  ui.gain=gain;ui.ok=ok;ui.praise=ok?pick(PRAISE):pick(MISS);ui.stage='fb';
+  render(true);
+  var f=$('#fbk');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'});
+}
+
+function vRound(){
+  var r=RBY[ui.rid],n=r.q.length,total=n+1,qi=ui.qi,isB=qi>=n,q=questionOf(r,qi),key=r.id+(isB?'b':'q'+qi);
+  var sec=h('section',{class:'screen p-'+r.id});
+  sec.appendChild(h('div',{class:'rhead'},
+    h('button',{class:'back',type:'button','aria-label':'На мапу',onclick:function(){ui.view='map';render();}},'←'),
+    h('div',null,h('div',{class:'rref'},r.ref),h('h2',{class:'disp'},'Раунд '+r.n+': '+r.title))));
+  if(ui.stage==='end'){
+    var burst=h('div',{class:'burst','aria-hidden':'true'});
+    for(var i=0;i<16;i++){
+      var ang=(i/16)*Math.PI*2,dist=90+Math.random()*80;
+      burst.appendChild(h('span',{style:'--k:'+BURST[i%5]+';--x:'+Math.round(Math.cos(ang)*dist)+'px;--y:'+Math.round(Math.sin(ang)*dist+40)+'px;--r:'+Math.round(Math.random()*540-270)+'deg'}));
+    }
+    var right=0;allKeys().forEach(function(k){if(k.slice(0,2)===r.id&&K.ans[k]===0)right++;});
+    sec.appendChild(burst);
+    sec.appendChild(h('div',{class:'qcard fbk'},
+      h('div',{class:'qlab'},'Раунд пройдено'),
+      h('div',{class:'gain ok'},'+'+(K.rxp[r.id]||0)+' 🏆'),
+      h('p',{class:'praise'},'Правильно: '+right+' з '+total+(allRoundsDone()?'. Фінал відкрито! ⚡':'. Наступний раунд відкрито.')),
+      h('button',{class:'btn c',type:'button',onclick:function(){ui.view='map';render();}},'На мапу')));
+    return sec;
+  }
+  var pips=h('div',{class:'pips','aria-hidden':'true'});
+  for(var j=0;j<total;j++)pips.appendChild(h('i',{class:'pip'+(j<qi||(j===qi&&ui.stage==='fb')?' done':j===qi?' now':'')}));
+  sec.appendChild(pips);
+  if(!ui.order||ui.orderFor!==key){ui.order=shuffled(q.o.length);ui.orderFor=key;}
+  var fb=ui.stage==='fb',chosen=fb?K.ans[key]:-1;
+  var opts=ui.order.map(function(oi,pos){
+    var cls='opt';
+    if(fb){cls+=oi===0?' ok':oi===chosen?' bad':' dim';}
+    return h('button',{type:'button',class:cls,disabled:fb,onclick:function(){answer(r,key,isB,oi);}},
+      h('span',{class:'ltr'},'АБВГ'.charAt(pos)),h('span',null,q.o[oi]));
+  });
+  sec.appendChild(h('div',{class:'qcard'},
+    h('div',{class:'qlab'+(isB?' bonus':'')},isB?'⭐ Бонусне питання · +20 🏆':'Питання '+(qi+1)+' з '+n+' · +10 🏆'),
+    h('p',{class:'qtext'},q.t),
+    h('div',{class:'opts'},opts)));
+  if(fb){
+    var last=qi+1>=total;
+    sec.appendChild(h('div',{class:'qcard fbk',id:'fbk'},
+      h('div',{class:'gain '+(ui.ok?'ok':'bad')},ui.ok?'+'+ui.gain+' 🏆':'0 🏆'),
+      h('p',{class:'praise'},ui.praise),
+      ui.ok&&K.streak>=3?h('p',{class:'cmb'},'🔥 Комбо ×'+K.streak):null,
+      h('p',{class:'why'},q.w),
+      h('button',{class:'btn c',type:'button',onclick:function(){
+        if(last){K.done[r.id]=true;saveK();ui.stage='end';}
+        else{ui.qi=qi+1;ui.stage='ask';}
+        render();
+      }},last?'Завершити раунд':'Далі')));
+  }
+  return sec;
+}
+
+function vFinale(){
+  var wrap=h('section',{class:'screen p-fin'});
+  var qi=0,left=FIN_SEC,locked=false,res=[],gainSum=0;
+  function head(){
+    return h('div',{class:'rhead'},
+      h('button',{class:'back',type:'button','aria-label':'На мапу',onclick:function(){stopTimer();ui.view='map';render();}},'←'),
+      h('div',null,h('div',{class:'rref'},'Фінал на швидкість'),h('h2',{class:'disp'},FIN_TITLE)));
+  }
+  function ready(){
+    wrap.textContent='';
+    wrap.appendChild(head());
+    wrap.appendChild(h('div',{class:'qcard'},
+      h('p',{class:'qtext'},'Знайди притчу за підказкою. На кожне питання — '+FIN_SEC+' секунд.'),
+      h('p',{class:'muted'},'Правильна відповідь — +10 🏆 і ще по 1 🏆 за кожну секунду, що лишилась.'),
+      h('button',{class:'btn c',type:'button',onclick:ask},'Старт')));
+  }
+  function ask(){
+    var q=FIN[qi],order=shuffled(q.o.length);
+    left=FIN_SEC;locked=false;
+    wrap.textContent='';
+    wrap.appendChild(head());
+    var pips=h('div',{class:'pips','aria-hidden':'true'});
+    for(var j=0;j<FIN.length;j++)pips.appendChild(h('i',{class:'pip'+(j<qi?' done':j===qi?' now':'')}));
+    var timeEl=h('div',{class:'time','aria-live':'off'},String(left));
+    var fill=h('i',{style:'width:100%'});
+    var btns=order.map(function(oi,pos){
+      var b=h('button',{type:'button',class:'opt',onclick:function(){choose(oi);}},h('span',{class:'ltr'},'АБВГ'.charAt(pos)),h('span',null,q.o[oi]));
+      b.dataset.oi=String(oi);
+      return b;
+    });
+    wrap.appendChild(pips);
+    wrap.appendChild(h('div',{class:'qcard'},
+      h('div',{class:'qlab'},'Питання '+(qi+1)+' з '+FIN.length),
+      timeEl,h('div',{class:'tbar'},fill),
+      h('p',{class:'qtext'},q.t),
+      h('div',{class:'opts'},btns)));
+    function choose(oi){
+      if(locked)return;
+      locked=true;stopTimer();
+      var ok=oi===0,gain=ok?10+Math.max(left,0):0;
+      gainSum+=gain;res.push([oi,Math.max(left,0)]);
+      btns.forEach(function(b){
+        var v=Number(b.dataset.oi);b.disabled=true;
+        b.classList.add(v===0?'ok':v===oi?'bad':'dim');
+      });
+      toast(ok?'+'+gain+' 🏆':oi<0?'Час вийшов':'Ні, це інша притча');
+      setTimeout(function(){qi++;if(qi>=FIN.length)finish();else ask();},1100);
+    }
+    timer=setInterval(function(){
+      left--;timeEl.textContent=String(Math.max(left,0));fill.style.width=Math.max(left,0)/FIN_SEC*100+'%';
+      if(left<=0)choose(-1);
+    },1000);
+  }
+  function finish(){
+    stopTimer();
+    K.fin=res;K.finDone=true;K.xp+=gainSum;K.rxp.fin=gainSum;saveK();
+    var right=res.filter(function(x){return x[0]===0;}).length;
+    wrap.textContent='';
+    wrap.appendChild(head());
+    wrap.appendChild(h('div',{class:'qcard fbk'},
+      h('div',{class:'gain ok'},'+'+gainSum+' 🏆'),
+      h('p',{class:'praise'},'Правильно: '+right+' з '+FIN.length),
+      h('button',{class:'btn c',type:'button',onclick:function(){ui.view='result';render();}},'До результату')));
+  }
+  ready();
+  return wrap;
+}
+
+function vResult(){
+  var lv=levelOf(K.xp),sc=scoreOf(K.ans,K.fin);
+  var ta=h('textarea',{id:'rep',class:'field code',rows:4,readonly:true,'aria-label':'Код для вчителя'},packReport(report()));
+  return h('section',{class:'screen'},
+    h('div',{class:'brand'},
+      h('span',{class:'kick'},'Гру пройдено'),
+      h('h1',{class:'disp'},K.av+' '+K.nick),
+      h('span',{class:'sub'},'🏆 '+K.xp+' · '+lv.name)),
+    h('div',{class:'panel'},
+      h('div',{class:'stat'},'Правильних відповідей: '+sc.c+' з '+sc.t),
+      h('div',{class:'stat'},'Фінал: '+sc.fc+' з '+sc.ft)),
+    h('div',{class:'panel sum'},
+      h('h3',null,'Підсумок'),
+      SUMMARY.map(function(t){return h('p',null,t);})),
+    h('div',{class:'panel'},
+      h('h3',null,'Молитва'),
+      h('p',{class:'muted'},'Разом із вчителем.')),
+    h('div',{class:'panel'},
+      h('h3',null,'Код для вчителя'),
+      h('p',{class:'muted'},'Скопіюй і надішли вчителю. Він перевірить результат і дасть тобі код із монетами.'),
+      ta,
+      h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:function(){copy(ta.value,ta);}},'Скопіювати код'))),
+    h('div',{class:'row'},
+      h('button',{class:'btn',type:'button',onclick:function(){ui.view='wallet';render();}},'🪙 Скарбниця'),
+      h('button',{class:'btn ghost',type:'button',onclick:function(){ui.view='map';render();}},'На мапу')));
+}
+
+function vWallet(){
+  var bal=balance();
+  var err=h('p',{class:'err',role:'alert'});
+  var input=h('input',{id:'rcode',class:'field code',placeholder:'Встав код від вчителя','aria-label':'Код від вчителя',autocomplete:'off'});
+  function apply(){
+    var res=applyReceipt(input.value);
+    if(res.err){err.textContent=res.err;return;}
+    toast(res.ok.d>=0?'Монети зараховано!':'Списано');
+    render();
+  }
+  var hist=K.rec.length?h('ul',{class:'hist'},K.rec.slice().reverse().map(function(x){
+    return h('li',null,h('span',null,x.note||'Від вчителя'),h('span',{class:x.d>=0?'pos':'neg'},(x.d>=0?'+':'')+x.d));
+  })):h('p',{class:'muted'},'Поки порожньо. Монети з’являться, коли вчитель дасть тобі код.');
+  var gifts=GIFTS.map(function(g){
+    var pct=Math.min(100,Math.round(Math.max(bal,0)/g[1]*100));
+    return h('div',{class:'gift'},
+      h('div',{class:'gh'},h('span',null,g[0]),h('span',null,'🪙 '+g[1])),
+      h('div',{class:'bar'},h('i',{style:'width:'+pct+'%'})),
+      h('div',{class:'small muted'},bal>=g[1]?'Вистачає! Покажи цей екран вчителю.':'Ще '+(g[1]-Math.max(bal,0))+' монет'));
+  });
+  return h('section',{class:'screen'},
+    h('header',{class:'top'},
+      h('div',{class:'me'},h('span',{class:'ava'},K.av),h('div',null,h('div',{class:'nick'},K.nick),h('div',{class:'lvl'},'Скарбниця'))),
+      h('button',{class:'btn ghost sm',type:'button',onclick:function(){ui.view=K.finDone?'result':'map';render();}},'Назад')),
+    h('div',{class:'panel'},
+      h('div',{class:'muted'},'Твій баланс'),
+      h('div',{class:'bal'},'🪙 '+bal)),
+    h('div',{class:'panel'},
+      h('h3',null,'Код від вчителя'),
+      input,err,
+      h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:apply},'Додати'))),
+    h('div',{class:'panel'},h('h3',null,'Магазин подарунків'),gifts),
+    h('div',{class:'panel'},h('h3',null,'Історія'),hist));
+}
+
+/* ---------- Teacher panel (open with #vchytel-7k2) ---------- */
+var T=sget(TEACH_KEY)||{pin:null,rate:10,base:20,players:{}};
+var unlocked=false,tsel=null,teacherMode=location.hash===TEACHER_HASH;
+function saveT(){sset(TEACH_KEY,T);}
+function targetOf(p){return scoreOf(p.A,p.F||[]).pts*T.rate+(p.D?T.base:0);}
+function issuedOf(p){return p.rec.filter(function(r){return r.type==='award';}).reduce(function(s,r){return s+r.d;},0);}
+
+function renderTeacher(){
+  stopTimer();
+  var app=$('#app');app.textContent='';
+  app.appendChild(h('div',{class:'row',style:'margin-bottom:16px'},
+    h('button',{class:'btn ghost sm',type:'button',onclick:function(){teacherMode=false;unlocked=false;tsel=null;render();}},'← До гри')));
+  if(!T.pin)app.appendChild(tPinSetup());
+  else if(!unlocked)app.appendChild(tPinLogin());
+  else app.appendChild(tsel&&T.players[tsel]?tDetail(T.players[tsel]):tPanel());
+  window.scrollTo(0,0);
+}
+function tPinSetup(){
+  var inp=h('input',{id:'pin',class:'field',type:'password',inputmode:'numeric',maxlength:12,placeholder:'PIN, мінімум 4 цифри','aria-label':'PIN'});
+  var err=h('p',{class:'err',role:'alert'});
+  return h('section',{class:'screen'},
+    h('h1',{class:'disp'},'Панель вчителя'),
+    h('div',{class:'panel'},
+      h('p',null,'Придумай PIN для цієї панелі. Він зберігається в цьому браузері.'),
+      inp,err,
+      h('button',{class:'btn',type:'button',onclick:function(){
+        if(!/^\d{4,12}$/.test(inp.value)){err.textContent='PIN: від 4 до 12 цифр.';return;}
+        T.pin=inp.value;saveT();unlocked=true;renderTeacher();
+      }},'Зберегти')));
+}
+function tPinLogin(){
+  var inp=h('input',{id:'pin',class:'field',type:'password',inputmode:'numeric',maxlength:12,placeholder:'PIN','aria-label':'PIN'});
+  var err=h('p',{class:'err',role:'alert'});
+  function go(){if(inp.value===T.pin){unlocked=true;renderTeacher();}else err.textContent='Невірний PIN.';}
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  return h('section',{class:'screen'},
+    h('h1',{class:'disp'},'Панель вчителя'),
+    h('div',{class:'panel'},inp,err,h('button',{class:'btn',type:'button',onclick:go},'Увійти')));
+}
+function tPanel(){
+  var msg=h('p',{class:'muted',role:'status'});
+  var paste=h('textarea',{id:'paste',class:'field code',rows:3,placeholder:'Встав код від учня (починається з ST2.)','aria-label':'Код від учня'});
+  function intIn(v,lo,hi){return typeof v==='number'&&v%1===0&&v>=lo&&v<=hi;}
+  function doImport(){
+    try{
+      var o=unpackReport(paste.value);
+      if(!o||o.v!==2||typeof o.p!=='string')throw new Error('bad');
+      var isNew=!T.players[o.p];
+      var p=T.players[o.p]||{pid:o.p,rec:[]};
+      p.nick=String(o.n||'?').slice(0,16);p.av=String(o.a||'').slice(0,4);p.t=Number(o.t)||Date.now();
+      p.A={};allKeys().forEach(function(k){if(o.A&&intIn(o.A[k],0,3))p.A[k]=o.A[k];});
+      p.F=Array.isArray(o.F)?o.F.slice(0,FIN.length).filter(function(x){return Array.isArray(x)&&intIn(x[0],-1,3)&&intIn(x[1],0,FIN_SEC);}):[];
+      p.D=o.D?1:0;
+      T.players[o.p]=p;saveT();
+      paste.value='';
+      msg.textContent=(isNew?'Додано: ':'Оновлено: ')+p.nick;
+      renderList();
+    }catch(e){msg.textContent='Не вдалося прочитати код. Скопіюй його повністю.';}
+  }
+  var listBox=h('div',{class:'t-list'});
+  function renderList(){
+    listBox.textContent='';
+    var ps=Object.keys(T.players).map(function(k){return T.players[k];}).sort(function(a,b){return b.t-a.t;});
+    if(!ps.length){listBox.appendChild(h('p',{class:'muted'},'Поки немає звітів. Діти надсилають код після гри.'));return;}
+    ps.forEach(function(p){
+      var sc=scoreOf(p.A,p.F||[]),left=targetOf(p)-issuedOf(p);
+      listBox.appendChild(h('button',{class:'t-item',type:'button',onclick:function(){tsel=p.pid;renderTeacher();}},
+        h('span',null,h('b',null,(p.av||'')+' '+p.nick),h('div',{class:'small muted'},sc.pts+' з '+(sc.t+sc.ft)+' балів · до видачі '+left+' 🪙')),
+        h('span',{class:'small muted'},p.D?'пройшов усе':'не завершив')));
+    });
+  }
+  var rate=h('input',{id:'rate',class:'field',type:'number',min:0,value:String(T.rate),'aria-label':'Монет за 1 бал'});
+  var base=h('input',{id:'base',class:'field',type:'number',min:0,value:String(T.base),'aria-label':'Нагорода за проходження'});
+  rate.addEventListener('change',function(){T.rate=Math.max(0,Number(rate.value)||0);saveT();renderList();});
+  base.addEventListener('change',function(){T.base=Math.max(0,Number(base.value)||0);saveT();renderList();});
+  renderList();
+  return h('section',{class:'screen'},
+    h('h1',{class:'disp'},'Панель вчителя'),
+    h('p',{class:'muted small'},'Дані зберігаються в цьому браузері. Відкривай панель завжди на одному пристрої. Бали гра рахує сама.'),
+    h('div',{class:'panel'},
+      h('h3',null,'Налаштування'),
+      h('div',{class:'t-set'},
+        h('div',null,h('label',{class:'lab','for':'rate'},'Монет за 1 бал'),rate),
+        h('div',null,h('label',{class:'lab','for':'base'},'Однакова нагорода за проходження'),base)),
+      h('p',{class:'small muted'},'Як денарій у притчі про робітників: усі, хто дійшов до кінця, отримують однаково. Постав 0, щоб вимкнути.')),
+    h('div',{class:'panel'},
+      h('h3',null,'Додати звіт учня'),paste,
+      h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:doImport},'Додати')),msg),
+    h('div',{class:'panel'},h('h3',null,'Учні'),listBox));
+}
+function tDetail(p){
+  var sc=scoreOf(p.A,p.F||[]),tgt=targetOf(p);
+  var sumEl=h('div',{class:'stat'});
+  var awardBox=h('div',{class:'screen'});
+  var recBox=h('div',{class:'screen'});
+  function renderRecs(){
+    recBox.textContent='';
+    if(!p.rec.length){recBox.appendChild(h('p',{class:'muted'},'Кодів ще немає.'));return;}
+    p.rec.slice().reverse().forEach(function(r){
+      var f=h('input',{class:'field code',readonly:true,value:r.code,'aria-label':'Код нагороди'});
+      recBox.appendChild(h('div',{class:'rec'},
+        h('div',{class:'t-line'},h('b',null,r.note),h('span',{class:r.d>=0?'pos':'neg'},(r.d>=0?'+':'')+r.d+' 🪙')),
+        f,h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:function(){copy(r.code,f);}},'Скопіювати'))));
+    });
+  }
+  function refresh(){
+    var iss=issuedOf(p),delta=tgt-iss;
+    sumEl.textContent='До видачі: '+delta+' 🪙 (разом '+tgt+', вже видано '+iss+')';
+    awardBox.textContent='';
+    awardBox.appendChild(h('div',{class:'row'},
+      h('button',{class:'btn sm',type:'button',disabled:delta===0,onclick:function(){
+        makeReceipt(p,delta,'Нагорода за квіз','award');refresh();
+      }},delta===0?'Нічого нараховувати':'Створити код: '+(delta>0?'+':'')+delta+' 🪙')));
+    renderRecs();
+  }
+  var blocks=ROUNDS.map(function(r){
+    var rows=r.q.concat([r.b]).map(function(q,i){
+      var isB=i>=r.q.length,key=r.id+(isB?'b':'q'+i),a=p.A[key];
+      var line=a===undefined?'не відповів':(a===0?'✓ ':'✗ ')+q.o[a];
+      return h('div',{class:'t-q'},
+        h('div',{class:'small muted'},(isB?'Бонус: ':(i+1)+'. ')+q.t),
+        h('div',{class:'qa '+(a===0?'pos':a===undefined?'muted':'neg')},line),
+        a>0?h('div',{class:'small muted'},'Правильно: '+q.o[0]):null);
+    });
+    return h('div',{class:'panel p-'+r.id+' rc'},h('h3',null,'Раунд '+r.n+': '+r.title),rows);
+  });
+  var finRows=(p.F||[]).length?FIN.map(function(q,i){
+    var x=(p.F||[])[i];
+    if(!x)return h('div',{class:'t-q'},h('div',{class:'small muted'},q.t),h('div',{class:'qa muted'},'не відповів'));
+    return h('div',{class:'t-q'},h('div',{class:'small muted'},q.t),
+      h('div',{class:'qa '+(x[0]===0?'pos':'neg')},x[0]===0?'✓ '+q.o[0]+' (лишалось '+x[1]+' с)':x[0]<0?'✗ час вийшов':'✗ '+q.o[x[0]]));
+  }):[h('p',{class:'muted'},'Фінал не пройдено.')];
+  blocks.push(h('div',{class:'panel'},h('h3',null,'Фінал на швидкість'),finRows));
+
+  var mAmt=h('input',{id:'mamt',class:'field',type:'number',step:'1',placeholder:'Сума, напр. 50 або -100','aria-label':'Сума'});
+  var mNote=h('input',{id:'mnote',class:'field',maxlength:40,placeholder:'За що (напр. Покупка: наліпки)','aria-label':'Примітка'});
+  var mErr=h('p',{class:'err',role:'alert'});
+  var delRow=h('div',{class:'row'});
+  function delIdle(){
+    delRow.textContent='';
+    delRow.appendChild(h('button',{class:'btn ghost sm',type:'button',onclick:function(){
+      delRow.textContent='';
+      delRow.appendChild(h('button',{class:'btn ghost sm',type:'button',onclick:function(){delete T.players[p.pid];saveT();tsel=null;renderTeacher();}},'Так, видалити учня'));
+      delRow.appendChild(h('button',{class:'btn ghost sm',type:'button',onclick:delIdle},'Ні'));
+    }},'Видалити учня'));
+  }
+  delIdle();
+  var sec=h('section',{class:'screen'},
+    h('header',{class:'top'},
+      h('div',{class:'me'},h('span',{class:'ava'},p.av||'🙂'),h('div',null,h('div',{class:'nick'},p.nick),h('div',{class:'lvl'},p.D?'пройшов усе':'не завершив'))),
+      h('button',{class:'btn ghost sm',type:'button',onclick:function(){tsel=null;renderTeacher();}},'Назад')),
+    h('div',{class:'panel'},
+      h('div',{class:'stat'},'Балів: '+sc.pts+' з '+(sc.t+sc.ft)+' (раунди '+sc.c+'/'+sc.t+', фінал '+sc.fc+'/'+sc.ft+')'),
+      sumEl,awardBox),
+    blocks,
+    h('div',{class:'panel'},
+      h('h3',null,'Бонус або покупка'),
+      h('p',{class:'small muted'},'Плюс — бонус від вчителя. Мінус — списання за подарунок.'),
+      mAmt,mNote,mErr,
+      h('div',{class:'row'},h('button',{class:'btn sm',type:'button',onclick:function(){
+        var d=Math.round(Number(mAmt.value));
+        if(!d){mErr.textContent='Вкажи суму, не нуль.';return;}
+        mErr.textContent='';
+        makeReceipt(p,d,mNote.value.trim()||(d>0?'Бонус від вчителя':'Покупка'),'manual');
+        mAmt.value='';mNote.value='';renderRecs();
+      }},'Створити код'))),
+    h('div',{class:'panel'},h('h3',null,'Коди для учня'),recBox),
+    delRow);
+  refresh();
+  return sec;
+}
+
+/* ---------- Boot ---------- */
+function route(){
+  if(location.hash===TEACHER_HASH)teacherMode=true;
+  if(teacherMode)renderTeacher();else render();
+}
+/* Second way into the teacher panel: tap the small footer text 5 times. */
+var taps=0,tapT=0;
+$('#ver').addEventListener('click',function(){
+  var now=Date.now();
+  taps=(now-tapT<2500)?taps+1:1;tapT=now;
+  if(taps>=5){taps=0;teacherMode=true;renderTeacher();}
+});
+window.addEventListener('hashchange',route);
+route();
+})();
+</script>
+
+</body></html>
